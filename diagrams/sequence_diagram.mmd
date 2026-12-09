@@ -1,0 +1,36 @@
+%%{init: {'theme':'neutral', 'sequence': {'mirrorActors': false, 'messageFontSize': 13, 'actorFontSize': 14, 'noteFontSize': 12}}}%%
+sequenceDiagram
+    autonumber
+    actor C as Customer
+    participant S as Service Tracking System
+    participant DB as Database
+    actor K as Service Coordinator
+    actor T as Technician
+
+    C->>S: openServiceRequest(deviceId, problem)
+    S->>DB: INSERT service_request (status = NEW, opened_at)
+    S-->>C: requestId (FR-01)
+
+    K->>S: assignTechnician(requestId, technicianId)
+    S->>DB: check employee.role = TECHNICIAN (composite FK)
+    S->>DB: UPDATE status = ASSIGNED, coordinator_id, assigned_at
+    S-->>T: new assignment (FR-02)
+
+    T->>S: inspectDevice(requestId)
+    T->>S: submitQuote(requestId, notes, laborCost, partsCost)
+    S->>DB: INSERT quote (decision = PENDING), status = QUOTED
+    S-->>C: quote with total amount (FR-03)
+
+    C->>S: decideQuote(quoteId, decision)
+    alt decision = ACCEPTED (FR-04, FR-06)
+        S->>DB: UPDATE quote SET decision = ACCEPTED, decided_at
+        S-->>T: repair may start
+        T->>S: startRepair(quoteId)
+        S->>DB: INSERT repair (FK requires quote ACCEPTED), status = IN_REPAIR
+        S-->>C: repair started
+    else decision = DECLINED (FR-04, FR-05)
+        S->>DB: UPDATE quote SET decision = DECLINED, decided_at
+        S->>DB: UPDATE status = CLOSED_NO_REPAIR, closed_at
+        S-->>C: request closed without repair
+        Note over S,DB: any later startRepair(quoteId) is rejected (ERROR 1452)
+    end

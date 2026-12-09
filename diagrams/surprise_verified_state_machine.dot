@@ -1,0 +1,51 @@
+digraph VerifiedStateMachine {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=13, nodesep=0.55, ranksep=0.95, pad=0.4, bgcolor="white",
+         label=<<B><FONT POINT-SIZE="22">Surprise diagram: Verified State Machine of a Service Request</FONT></B><BR/><FONT POINT-SIZE="13" COLOR="#444444">UML state machine of SERVICE_REQUEST.status in which every transition carries its event [guard] / action, the requirement it realises, the MySQL object that enforces the guard and the test that proved it on MySQL 8.4.13.<BR/>Red shows what the database still lets through (static review finding TR-02) and what it blocks.</FONT>>,
+         labelloc=t];
+  node  [fontname="DejaVu Sans", fontsize=12];
+  edge  [fontname="DejaVu Sans", fontsize=10, arrowsize=0.8];
+
+  start [shape=circle, style=filled, fillcolor="#1B2430", label="", width=0.28];
+  end1  [shape=doublecircle, style=filled, fillcolor="#1B2430", label="", width=0.2];
+  end2  [shape=doublecircle, style=filled, fillcolor="#1B2430", label="", width=0.2];
+
+  subgraph cluster_open {
+    label=<<B>OPEN statuses</B>  (Query 1 lists these for a technician)>; fontsize=13; style="rounded,dashed"; color="#1C7293"; fontcolor="#1C7293";
+    NEW       [shape=box, style="rounded,filled", fillcolor="#EAF2F8", color="#1C7293", penwidth=1.6, label=<<B>NEW</B><BR/><FONT POINT-SIZE="10">technician = NULL<BR/>assigned_at = NULL</FONT>>];
+    ASSIGNED  [shape=box, style="rounded,filled", fillcolor="#EAF2F8", color="#1C7293", penwidth=1.6, label=<<B>ASSIGNED</B><BR/><FONT POINT-SIZE="10">technician + coordinator<BR/>assigned_at set</FONT>>];
+    QUOTED    [shape=box, style="rounded,filled", fillcolor="#FDF2E3", color="#D68910", penwidth=2.2, label=<<B>QUOTED</B><BR/><FONT POINT-SIZE="10">quote.decision = PENDING<BR/>(Query 2 lists these)</FONT>>];
+    IN_REPAIR [shape=box, style="rounded,filled", fillcolor="#EAF2F8", color="#1C7293", penwidth=1.6, label=<<B>IN_REPAIR</B><BR/><FONT POINT-SIZE="10">repair row exists<BR/>quote = ACCEPTED</FONT>>];
+    REPAIRED  [shape=box, style="rounded,filled", fillcolor="#EAF2F8", color="#1C7293", penwidth=1.6, label=<<B>REPAIRED</B><BR/><FONT POINT-SIZE="10">completed_at &#8805; started_at</FONT>>];
+  }
+  subgraph cluster_closed {
+    label=<<B>CLOSED statuses</B>>; fontsize=13; style="rounded,dashed"; color="#5B7F2B"; fontcolor="#5B7F2B";
+    RETURNED         [shape=box, style="rounded,filled", fillcolor="#EEF5E6", color="#5B7F2B", penwidth=1.6, label=<<B>RETURNED</B><BR/><FONT POINT-SIZE="10">closed_at = return time</FONT>>];
+    CLOSED_NO_REPAIR [shape=box, style="rounded,filled", fillcolor="#EEF5E6", color="#5B7F2B", penwidth=1.6, label=<<B>CLOSED_NO_REPAIR</B><BR/><FONT POINT-SIZE="10">quote = DECLINED<BR/>closed_at set</FONT>>];
+  }
+
+  start -> NEW [color="#D68910", penwidth=2.0, label=<<B>openServiceRequest</B><BR/>[problem not empty] / opened_at := now<BR/><FONT COLOR="#1C7293">FR-01 &#183; chk_request_problem</FONT><BR/><FONT COLOR="#D68910"><B>enforced, not yet negative-tested</B></FONT>>];
+  NEW -> ASSIGNED [color="#2E8B57", penwidth=2.4, label=<<B>assignTechnician</B><BR/>[role = TECHNICIAN]<BR/><FONT COLOR="#1C7293">FR-02 &#183; fk_request_technician</FONT><BR/><FONT COLOR="#2E8B57"><B>&#10004; T3</B></FONT>>];
+  ASSIGNED -> QUOTED [color="#2E8B57", penwidth=2.4, label=<<B>submitQuote</B><BR/>[costs &#8805; 0, one quote]<BR/><FONT COLOR="#1C7293">FR-03 &#183; chk_quote_labor,<BR/>uq_quote_request</FONT><BR/><FONT COLOR="#2E8B57"><B>&#10004; T4 &#10004; T5</B></FONT>>];
+  QUOTED -> IN_REPAIR [color="#2E8B57", penwidth=2.4, label=<<B>decide(ACCEPTED); startRepair</B><BR/>[quote.decision = ACCEPTED]<BR/><FONT COLOR="#1C7293">FR-04, FR-06 &#183; fk_repair_accepted_quote</FONT><BR/><FONT COLOR="#2E8B57"><B>&#10004; T1 &#10004; T6 &#10004; T8</B></FONT>>];
+  QUOTED -> CLOSED_NO_REPAIR [color="#2E8B57", penwidth=2.4, label=<<B>decide(DECLINED)</B><BR/>/ closed_at := now<BR/><FONT COLOR="#1C7293">FR-05 &#183; chk_quote_decided,<BR/>chk_request_closed</FONT><BR/><FONT COLOR="#2E8B57"><B>&#10004; T2</B></FONT>>];
+  IN_REPAIR -> REPAIRED [color="#D68910", penwidth=2.0, style=solid, label=<<B>completeRepair</B><BR/>[completed_at &#8805; started_at]<BR/><FONT COLOR="#1C7293">FR-07 &#183; chk_repair_time</FONT><BR/><FONT COLOR="#D68910"><B>enforced, not yet negative-tested</B></FONT>>];
+  REPAIRED -> RETURNED [color="#2E8B57", penwidth=2.4, label=<<B>recordReturn</B><BR/>/ closed_at := now<BR/><FONT COLOR="#1C7293">FR-07 &#183; chk_request_closed</FONT><BR/><FONT COLOR="#2E8B57"><B>&#10004; T7</B></FONT>>];
+  RETURNED -> end1 [color="#1B2430"];
+  CLOSED_NO_REPAIR -> end2 [color="#1B2430"];
+
+  CLOSED_NO_REPAIR -> IN_REPAIR [color="#C0392B", penwidth=2.0, style=dashed, constraint=false, arrowhead=tee,
+     label=<<FONT COLOR="#C0392B"><B>&#10008; BLOCKED</B>: startRepair after decline<BR/>ERROR 1452 (T2)</FONT>>];
+  NEW -> IN_REPAIR [color="#C0392B", penwidth=2.4, style=dashed, constraint=false,
+     label=<<FONT COLOR="#C0392B"><B>&#9888; TR-02 GAP</B>: UPDATE status = 'IN_REPAIR'<BR/>is accepted with 0 quotes / 0 repairs<BR/>fix: BEFORE UPDATE trigger (final)</FONT>>];
+
+  legend [shape=plaintext, label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4" COLOR="#999999" BGCOLOR="#FAFAFA">
+      <TR><TD COLSPAN="2" ALIGN="LEFT"><B>How to read it</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><FONT COLOR="#2E8B57"><B>&#9472;&#9472;&#9658;</B></FONT></TD><TD ALIGN="LEFT">guard enforced by MySQL and proved by a failing negative test</TD></TR>
+      <TR><TD ALIGN="LEFT"><FONT COLOR="#D68910"><B>&#9472;&#9472;&#9658;</B></FONT></TD><TD ALIGN="LEFT">guard enforced by MySQL, negative test still to write</TD></TR>
+      <TR><TD ALIGN="LEFT"><FONT COLOR="#C0392B"><B>- - &#9658;</B></FONT></TD><TD ALIGN="LEFT">illegal path: blocked (tee end) or still possible (arrow end)</TD></TR>
+      <TR><TD COLSPAN="2" ALIGN="LEFT"><B>Coverage</B>: 7 legal transitions, all 7 guarded in the schema,<BR ALIGN="LEFT"/>5 proved by negative tests (T1&#8211;T8), 2 still to test;<BR ALIGN="LEFT"/>8 of 8 invalid operations rejected; 1 illegal path still open (TR-02).<BR ALIGN="LEFT"/>Notation: UML 2.5 state machine, event [guard] / action.<BR ALIGN="LEFT"/></TD></TR>
+    </TABLE>>];
+  { rank=sink; legend; }
+  REPAIRED -> legend [style=invis];
+}
