@@ -1,0 +1,5 @@
+# Show SQL as the repository language; diagram sources are not code
+*.sql linguist-detectable=true linguist-language=SQL
+*.mmd linguist-detectable=false
+*.dot linguist-detectable=false
+*.drawio linguist-detectable=false
