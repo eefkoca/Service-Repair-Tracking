@@ -1,0 +1,163 @@
+mysql: [Warning] Using a password on the command line interface can be insecure.
+--------------
+-- =============================================================================
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+-- Author : Efe Koca (220706037)
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+-- SE 342 Midterm Project - optional verification of NFR-01 (data integrity)
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+-- Run AFTER schema.sql and seed.sql with:  mysql -u root -p --force < integrity_tests.sql
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+-- Every statement below is INVALID on purpose and MUST be rejected with an error.
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+-- The final SELECT shows that no invalid row was stored.
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+-- =============================================================================
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+-- T1 (FR-06): repair for a PENDING quote (quote 1)            -> expect ERROR 1452
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+INSERT INTO repair (quote_id, started_at) VALUES (1, '2026-12-09 10:00:00')
+--------------
+
+ERROR 1452 (23000) at line 11: Cannot add or update a child row: a foreign key constraint fails (`service_tracking`.`repair`, CONSTRAINT `fk_repair_accepted_quote` FOREIGN KEY (`quote_id`, `quote_decision`) REFERENCES `quote` (`quote_id`, `decision`))
+--------------
+-- T2 (FR-05/FR-06): repair for a DECLINED quote (quote 8)     -> expect ERROR 1452
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+INSERT INTO repair (quote_id, started_at) VALUES (8, '2026-12-09 10:00:00')
+--------------
+
+ERROR 1452 (23000) at line 14: Cannot add or update a child row: a foreign key constraint fails (`service_tracking`.`repair`, CONSTRAINT `fk_repair_accepted_quote` FOREIGN KEY (`quote_id`, `quote_decision`) REFERENCES `quote` (`quote_id`, `decision`))
+--------------
+-- T3 (FR-02): assign a COORDINATOR (employee 1) as technician -> expect ERROR 1452
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+UPDATE service_request
+   SET status = 'ASSIGNED', coordinator_id = 1, technician_id = 1, assigned_at = '2026-12-09 10:00:00'
+ WHERE request_id = 1
+--------------
+
+ERROR 1452 (23000) at line 17: Cannot add or update a child row: a foreign key constraint fails (`service_tracking`.`service_request`, CONSTRAINT `fk_request_technician` FOREIGN KEY (`technician_id`, `technician_role`) REFERENCES `employee` (`employee_id`, `role`))
+--------------
+-- T4 (FR-03): negative labour cost                            -> expect ERROR 3819
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+INSERT INTO quote (request_id, inspection_notes, labor_cost, parts_cost)
+VALUES (4, 'Invalid test quote', -10.00, 50.00)
+--------------
+
+ERROR 3819 (HY000) at line 22: Check constraint 'chk_quote_labor' is violated.
+--------------
+-- T5 (FR-03): second quote for the same request (request 5)   -> expect ERROR 1062
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+INSERT INTO quote (request_id, inspection_notes, labor_cost, parts_cost)
+VALUES (5, 'Duplicate test quote', 100.00, 0.00)
+--------------
+
+ERROR 1062 (23000) at line 26: Duplicate entry '5' for key 'quote.uq_quote_request'
+--------------
+-- T6 (FR-06): change an ACCEPTED quote that already has a repair to DECLINED
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+--                                                             -> expect ERROR 1451
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+UPDATE quote SET decision = 'DECLINED' WHERE quote_id = 4
+--------------
+
+ERROR 1451 (23000) at line 31: Cannot delete or update a parent row: a foreign key constraint fails (`service_tracking`.`repair`, CONSTRAINT `fk_repair_accepted_quote` FOREIGN KEY (`quote_id`, `quote_decision`) REFERENCES `quote` (`quote_id`, `decision`))
+--------------
+-- T7 (FR-07): mark a request RETURNED without a return time   -> expect ERROR 3819
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+UPDATE service_request SET status = 'RETURNED' WHERE request_id = 10
+--------------
+
+ERROR 3819 (HY000) at line 34: Check constraint 'chk_request_closed' is violated.
+--------------
+-- T8 (FR-06): second repair for the same quote (quote 4)      -> expect ERROR 1062
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+INSERT INTO repair (quote_id, started_at) VALUES (4, '2026-12-09 10:00:00')
+--------------
+
+ERROR 1062 (23000) at line 37: Duplicate entry '4' for key 'repair.uq_repair_quote'
+--------------
+-- Result check: counts must equal the seed values (repairs 4, quotes 8, NEW requests 2)
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+SELECT (SELECT COUNT(*) FROM repair)                                   AS repairs,
+       (SELECT COUNT(*) FROM quote)                                    AS quotes,
+       (SELECT COUNT(*) FROM service_request WHERE status = 'NEW')     AS new_requests,
+       (SELECT decision FROM quote WHERE quote_id = 4)                 AS quote4_decision,
+       (SELECT status FROM service_request WHERE request_id = 10)      AS request10_status
+--------------
+
++---------+--------+--------------+-----------------+------------------+
+| repairs | quotes | new_requests | quote4_decision | request10_status |
++---------+--------+--------------+-----------------+------------------+
+|       4 |      8 |            2 | ACCEPTED        | REPAIRED         |
++---------+--------+--------------+-----------------+------------------+
+1 row in set (0.00 sec)
+
+Bye

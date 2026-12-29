@@ -1,0 +1,47 @@
+[
+  {
+    "screenshot": "TC-01_open_request.png",
+    "note": "Service request 13 opened with status NEW.",
+    "url": "http://127.0.0.1:5000/requests/13"
+  },
+  {
+    "screenshot": "TC-02_empty_description_rejected.png",
+    "note": "The problem description must not be empty (FR-01).",
+    "url": "http://127.0.0.1:5000/requests/new"
+  },
+  {
+    "screenshot": "TC-03a_assign_coordinator_rejected.png",
+    "note": "The selected employee is not a technician (FR-02).",
+    "url": "http://127.0.0.1:5000/requests/1"
+  },
+  {
+    "screenshot": "TC-03b_assign_technician_accepted.png",
+    "note": "Technician assigned; status is now ASSIGNED.",
+    "url": "http://127.0.0.1:5000/requests/1"
+  },
+  {
+    "screenshot": "TC-05a_repair_before_acceptance_rejected.png",
+    "note": "A repair can only start after the quote is ACCEPTED (FR-06).",
+    "url": "http://127.0.0.1:5000/requests/5"
+  },
+  {
+    "screenshot": "TC-05b_repair_started_after_acceptance.png",
+    "note": "Repair started; status is now IN_REPAIR.",
+    "url": "http://127.0.0.1:5000/requests/5"
+  },
+  {
+    "screenshot": "TC-06_declined_then_repair_rejected.png",
+    "note": "A repair can only start after the quote is ACCEPTED (FR-06).",
+    "url": "http://127.0.0.1:5000/requests/7"
+  },
+  {
+    "screenshot": "TC-08_technician_open_requests.png",
+    "note": "5 open request(s).",
+    "url": "http://127.0.0.1:5000/technicians/3/open"
+  },
+  {
+    "screenshot": "TC-09_pending_quotes.png",
+    "note": "3 quote(s) pending.",
+    "url": "http://127.0.0.1:5000/quotes/pending"
+  }
+]
