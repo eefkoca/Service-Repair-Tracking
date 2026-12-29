@@ -125,10 +125,13 @@ def test_TC07_complete_and_return(client, sql, actual):
 def test_TC08_technician_open_requests(client, actual):
     resp = client.get("/technicians/3/open")
     html = resp.data.decode()
-    order = [rid for rid in (10, 8, 5, 3, 7, 12) if f'/requests/{rid}"' in html]
-    positions = sorted(order, key=lambda rid: html.index(f'/requests/{rid}"'))
+    # Read the order only inside the work-list table (TSRT-48: the alert panel of the
+    # new module also links to requests and broke the first version of this oracle).
+    table = html.split('data-testid="open-list"')[1].split("</table>")[0]
+    order = [rid for rid in (10, 8, 5, 3, 7, 12) if f'/requests/{rid}"' in table]
+    positions = sorted(order, key=lambda rid: table.index(f'/requests/{rid}"'))
     actual(f"HTTP {resp.status_code}; listed requests in order {positions}; "
-           f"request 12 listed={'/requests/12\"' in html}; '5 open request(s)' shown={'5 open request(s)' in html}")
+           f"request 12 listed={'/requests/12\"' in table}; '5 open request(s)' shown={'5 open request(s)' in html}")
     assert positions == [10, 8, 5, 3, 7]
     assert "5 open request(s)" in html
 

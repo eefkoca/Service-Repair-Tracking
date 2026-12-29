@@ -1,0 +1,20 @@
+digraph UC {
+  graph [rankdir=LR, fontname="Helvetica", pad=0.3, nodesep=0.5, ranksep=1.1,
+         label=<<B>Use Case diagram - final exam extension (rule-based alerts)</B><BR/><FONT POINT-SIZE="11">Adds UC11 and UC12 to the midterm diagram (UC1-UC10 unchanged). Each use case shows the requirement it realises.</FONT>>, labelloc=t];
+  node [fontname="Helvetica", fontsize=12];
+  edge [fontname="Helvetica", fontsize=10, arrowhead=none];
+  coord [shape=plaintext, label=<<FONT POINT-SIZE="34">&#128100;</FONT><BR/><B>Service<BR/>Coordinator</B>>];
+  tech  [shape=plaintext, label=<<FONT POINT-SIZE="34">&#128100;</FONT><BR/><B>Technician</B>>];
+  subgraph cluster_sys {
+    label=<<B>Service Tracking System</B>>; style=rounded; color="#333333"; bgcolor="#F7F9FC";
+    uc11 [shape=ellipse, style=filled, fillcolor="#FFF4E0", color="#1F4E79", penwidth=2, label=<UC11 View alerts<BR/><I><FONT COLOR="#1F4E79" POINT-SIZE="10">FR-09, FR-10, FR-11</FONT></I>>];
+    uc12 [shape=ellipse, style=filled, fillcolor="#FFF4E0", color="#1F4E79", penwidth=2, label=<UC12 Change alert threshold<BR/><I><FONT COLOR="#1F4E79" POINT-SIZE="10">FR-11</FONT></I>>];
+    uc13 [shape=ellipse, style=filled, fillcolor="#EAF4EA", color="#1F4E79", penwidth=2, label=<UC13 Validate threshold (1-30 days)<BR/><I><FONT COLOR="#1F4E79" POINT-SIZE="10">FR-11</FONT></I>>];
+    uc4  [shape=ellipse, color="#888888", style=dashed, label=<UC4 Accept or decline quote<BR/><I><FONT POINT-SIZE="10">(midterm)</FONT></I>>];
+    uc6  [shape=ellipse, color="#888888", style=dashed, label=<UC6 Start and complete repair<BR/><I><FONT POINT-SIZE="10">(midterm)</FONT></I>>];
+  }
+  coord -> uc11; coord -> uc12; tech -> uc11;
+  uc12 -> uc13 [style=dashed, arrowhead=vee, color="#7B3FA0", fontcolor="#7B3FA0", label="«include»"];
+  uc4 -> uc11 [style=dotted, arrowhead=vee, color="#C77700", fontcolor="#C77700", label="decision removes\nquote alert"];
+  uc6 -> uc11 [style=dotted, arrowhead=vee, color="#C77700", fontcolor="#C77700", label="completion removes\nrepair alert"];
+}

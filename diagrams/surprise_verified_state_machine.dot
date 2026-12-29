@@ -1,6 +1,6 @@
 digraph VerifiedStateMachine {
   graph [rankdir=TB, fontname="DejaVu Sans", fontsize=13, nodesep=0.55, ranksep=0.95, pad=0.4, bgcolor="white",
-         label=<<B><FONT POINT-SIZE="22">Surprise diagram: Verified State Machine of a Service Request</FONT></B><BR/><FONT POINT-SIZE="13" COLOR="#444444">UML state machine of SERVICE_REQUEST.status in which every transition carries its event [guard] / action, the requirement it realises, the MySQL object that enforces the guard and the test that proved it on MySQL 8.4.13.<BR/>Red shows what the database still lets through (static review finding TR-02) and what it blocks.</FONT>>,
+         label=<<B><FONT POINT-SIZE="22">Surprise diagram: Verified State Machine of a Service Request</FONT></B><BR/><FONT POINT-SIZE="13" COLOR="#444444">UML state machine of SERVICE_REQUEST.status in which every transition carries its event [guard] / action, the requirement it realises, the MySQL object that enforces the guard and the test that proved it on MySQL 8.4.13.<BR/>Red dashed paths are illegal; both are now blocked (TR-02 closed in the final by trigger trg_request_status_guard, defect TSRT-47, retest TC-11).</FONT>>,
          labelloc=t];
   node  [fontname="DejaVu Sans", fontsize=12];
   edge  [fontname="DejaVu Sans", fontsize=10, arrowsize=0.8];
@@ -35,16 +35,16 @@ digraph VerifiedStateMachine {
 
   CLOSED_NO_REPAIR -> IN_REPAIR [color="#C0392B", penwidth=2.0, style=dashed, constraint=false, arrowhead=tee,
      label=<<FONT COLOR="#C0392B"><B>&#10008; BLOCKED</B>: startRepair after decline<BR/>ERROR 1452 (T2)</FONT>>];
-  NEW -> IN_REPAIR [color="#C0392B", penwidth=2.4, style=dashed, constraint=false,
-     label=<<FONT COLOR="#C0392B"><B>&#9888; TR-02 GAP</B>: UPDATE status = 'IN_REPAIR'<BR/>is accepted with 0 quotes / 0 repairs<BR/>fix: BEFORE UPDATE trigger (final)</FONT>>];
+  NEW -> IN_REPAIR [color="#C0392B", penwidth=2.4, style=dashed, constraint=false, arrowhead=tee,
+     label=<<FONT COLOR="#C0392B"><B>&#10008; BLOCKED (final)</B>: UPDATE status = 'IN_REPAIR'<BR/>without quote/repair &#8594; ERROR 1644<BR/>trg_request_status_guard &#183; TSRT-47 &#183; &#10004; TC-11</FONT>>];
 
   legend [shape=plaintext, label=<
     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4" COLOR="#999999" BGCOLOR="#FAFAFA">
       <TR><TD COLSPAN="2" ALIGN="LEFT"><B>How to read it</B></TD></TR>
       <TR><TD ALIGN="LEFT"><FONT COLOR="#2E8B57"><B>&#9472;&#9472;&#9658;</B></FONT></TD><TD ALIGN="LEFT">guard enforced by MySQL and proved by a failing negative test</TD></TR>
       <TR><TD ALIGN="LEFT"><FONT COLOR="#D68910"><B>&#9472;&#9472;&#9658;</B></FONT></TD><TD ALIGN="LEFT">guard enforced by MySQL, negative test still to write</TD></TR>
-      <TR><TD ALIGN="LEFT"><FONT COLOR="#C0392B"><B>- - &#9658;</B></FONT></TD><TD ALIGN="LEFT">illegal path: blocked (tee end) or still possible (arrow end)</TD></TR>
-      <TR><TD COLSPAN="2" ALIGN="LEFT"><B>Coverage</B>: 7 legal transitions, all 7 guarded in the schema,<BR ALIGN="LEFT"/>5 proved by negative tests (T1&#8211;T8), 2 still to test;<BR ALIGN="LEFT"/>8 of 8 invalid operations rejected; 1 illegal path still open (TR-02).<BR ALIGN="LEFT"/>Notation: UML 2.5 state machine, event [guard] / action.<BR ALIGN="LEFT"/></TD></TR>
+      <TR><TD ALIGN="LEFT"><FONT COLOR="#C0392B"><B>- - &#9658;</B></FONT></TD><TD ALIGN="LEFT">illegal path: blocked by the database (tee end)</TD></TR>
+      <TR><TD COLSPAN="2" ALIGN="LEFT"><B>Coverage</B>: 7 legal transitions, all 7 guarded in the schema,<BR ALIGN="LEFT"/>5 proved by negative tests (T1&#8211;T8), 2 still to test;<BR ALIGN="LEFT"/>8 of 8 invalid operations rejected; TR-02 path blocked in the final (TC-11 PASS).<BR ALIGN="LEFT"/>Notation: UML 2.5 state machine, event [guard] / action.<BR ALIGN="LEFT"/></TD></TR>
     </TABLE>>];
   { rank=sink; legend; }
   REPAIRED -> legend [style=invis];

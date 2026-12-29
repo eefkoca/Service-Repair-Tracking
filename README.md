@@ -1,14 +1,110 @@
-# SE 342 Midterm Project – Technical Service and Repair Tracking System
+# Technical Service and Repair Tracking System (TSRT)
 
-**Student:** Efe Koca (220706037)  |  **SE 342 Software Testing and Validation – Midterm Project**  |  09 December 2026  |  Individual
+**Student:** Efe Koca (220706037) | **SE 342 Software Validation and Testing** | Midterm 09 Dec 2026, **Final exam 29 Dec 2026** | Individual
 
-## Team member and contribution
+A web application (Python Flask + MySQL 8) that tracks a faulty device from the service request to the device return.
+The final exam implements all midterm requirements FR-01..FR-08 on the midterm database design and adds one new module:
+**Option 3 – rule-based alerts** (FR-09..FR-11).
 
-| Name | Student number | Contribution |
+## Final exam at a glance
+
+| Item | Where |
+|---|---|
+| Application source | `app/` (Flask), `run.py`, `scripts/init_db.py` |
+| Database setup schema | `sql/schema.sql` (tables, constraints, ALERT_RULE, trigger), `sql/seed.sql` (demo data) |
+| Automated tests | `tests/` (pytest, 17 test cases TC-01..TC-17), `e2e/` (Playwright browser evidence, demo recording) |
+| CI | `.github/workflows/ci.yml` – MySQL 8.4 service, every push; results on branch `ci-results` (`runs/<commit>/`) |
+| Test design | `docs/Test_Cases.md` |
+| Static review | `docs/Static_Review_Final.md` |
+| Updated design | `diagrams/erd.png` (+ `.dot`), `diagrams/use_case_alerts_final.png` (+ `.dot`), `diagrams/surprise_verified_state_machine.*` |
+| Final report | `docs/SE342_Final_Report_EfeKoca_220706037.pdf` |
+| Jira | project TSRT, epic TSRT-35, sprint "Sprint 7 - Final Exam", issues TSRT-35..TSRT-49 |
+
+### New module: rule-based alerts (FR-09..FR-11)
+
+- **FR-09** – alert for every PENDING quote that has waited at least *N* days for the customer decision (rule `QUOTE_PENDING_TOO_LONG`, default 3 days).
+- **FR-10** – alert for every repair that has been in progress at least *N* days (rule `REPAIR_TOO_LONG`, default 5 days).
+- **FR-11** – alerts are recalculated from the current data on every page load (they disappear when the quote is decided or the repair completed); the alert panel is hidden when no alert exists; a coordinator can set each threshold to a whole number from 1 to 30 (also enforced by `CHECK chk_alert_threshold`).
+- Database change: new table `alert_rule`. Defect fix TSRT-47: trigger `trg_request_status_guard` allows only the transitions of the status model.
+
+## How to run the application (Windows, macOS or Linux)
+
+Requirements: **Python 3.10+** and **MySQL 8.0.16+** (tested with MySQL 8.4.13).
+
+```bash
+git clone https://github.com/eefkoca/Service-Repair-Tracking.git
+cd Service-Repair-Tracking
+python -m venv .venv
+.venv\Scripts\activate          # Windows   (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+```
+
+Tell the application how to reach MySQL (use your own local MySQL account; nothing is stored in the repository):
+
+```bash
+# Windows PowerShell                       # macOS / Linux
+$env:DB_USER="root"                         export DB_USER=root
+$env:DB_PASSWORD="<your MySQL password>"    export DB_PASSWORD='<your MySQL password>'
+```
+
+Optional: `DB_HOST` (default 127.0.0.1), `DB_PORT` (3306), `DB_NAME` (service_tracking).
+
+Create the database and start the web server:
+
+```bash
+python scripts/init_db.py        # runs sql/schema.sql + sql/seed.sql (drops and recreates service_tracking)
+python run.py                    # open http://127.0.0.1:5000
+```
+
+The SQL files can also be run in MySQL Workbench in the order schema.sql, seed.sql (Workbench understands the `DELIMITER` lines of the trigger).
+
+**Demo date.** The seed data is from 1–9 Dec 2026. To see the same waiting times and alerts as in the report and the video, fix the application clock:
+`$env:APP_CLOCK="2026-12-09 12:00:00"` (PowerShell) or `export APP_CLOCK="2026-12-09 12:00:00"`. Without it the real date is used.
+
+**Roles.** Login is out of scope (Requirements 1.2). Choose the employee you act as in the top bar:
+Selin Aksoy / Burak Tekin (coordinators), Mehmet Kaya / Zeynep Arslan / Emre Polat (technicians). Customer decisions are recorded at the desk.
+
+## How to run the tests
+
+The tests need a MySQL server; **they drop and recreate the database `service_tracking` before every test**.
+
+```bash
+python -m pytest tests -v                       # 17 test cases, uses DB_USER / DB_PASSWORD as above
+mysql -u root -p --force < sql/integrity_tests.sql   # optional: the 8 midterm negative tests
+```
+
+The same tests run on every push in GitHub Actions on MySQL 8.4 (`.github/workflows/ci.yml`). Each run publishes
+`pytest_output.txt`, `junit.xml`, `test_results.json` (actual result per test), `integrity_tests_output.txt`,
+browser screenshots per Test ID (`evidence/`) and the demo recording to the branch
+[`ci-results`](https://github.com/eefkoca/Service-Repair-Tracking/tree/ci-results/runs).
+
+| CI run (commit) | Content | Result |
 |---|---|---|
-| Efe Koca | 220706037 | Individual project: requirements, Jira plan, UML diagrams, ERD, MySQL schema/seed/queries, static review, presentation |
+| 56c95b6 | baseline: FR-01..FR-08, before the new module | 10 PASS, 1 FAIL (TC-11 → defect TSRT-47) |
+| 992f59d | fix TSRT-47 (status trigger) | 11 PASS (retest TC-11 + regression TC-01..TC-10) |
+| 1210e11 | new alerts module + TC-12..TC-17 | 16 PASS, 1 FAIL (regression TC-08 → defect TSRT-48) |
+| final commit | fix TSRT-48 (test oracle), static review fix F-4 | see the final report |
 
-LLM use: an LLM (Claude) was used to draft documents, SQL and diagrams. Every SQL file was run on my local MySQL 8.4.13 server (MySQL Workbench), eight invalid statements were run to check the integrity rules, and the requirements, Jira stories and UML were cross-checked (this found and corrected review finding TR-01). See slide 5 and `docs/Static_Review_Record.pdf`.
+## Status model
+
+| Status | Open? |
+|---|---|
+| NEW, ASSIGNED, QUOTED, IN_REPAIR, REPAIRED | Open |
+| RETURNED, CLOSED_NO_REPAIR | Closed |
+
+Valid transitions (enforced by the application and, since the final, by trigger `trg_request_status_guard`):
+NEW → ASSIGNED → QUOTED → IN_REPAIR → REPAIRED → RETURNED, and QUOTED → CLOSED_NO_REPAIR.
+
+## LLM use
+
+An LLM (Claude, Anthropic) was used to draft the code, SQL, tests, documents and diagrams. Verification: every test was
+executed on a real MySQL 8.4 server in CI, actual results were recorded per test and compared with expected results
+defined before execution; the code was reviewed with a checklist (`docs/Static_Review_Final.md`); two failing tests were
+investigated, logged as defects in Jira (TSRT-47, TSRT-48), fixed and retested. Details: final report, section "LLM usage".
+
+---
+
+# Midterm project (09 Dec 2026)
 
 ## Jira
 

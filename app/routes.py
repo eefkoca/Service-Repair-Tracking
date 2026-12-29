@@ -11,6 +11,8 @@ bp = Blueprint("main", __name__)
 
 @bp.before_app_request
 def load_actor():
+    if request.endpoint == "static":  # static review F-4: no database work for CSS files
+        return
     conn = get_db()
     staff = svc.employees(conn)
     g.staff = staff
