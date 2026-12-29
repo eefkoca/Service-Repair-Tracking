@@ -3,7 +3,8 @@
 -- SE 342 Midterm Project - Technical Service and Repair Tracking System
 -- File 2 of 3: seed.sql  (run after schema.sql)
 -- Demo data: 8 customers, 12 devices, 2 coordinators, 3 technicians,
--- 12 service requests covering every status, 8 quotes, 4 repairs.
+-- 12 service requests covering every status, 8 quotes, 4 repairs,
+-- 2 alert rules (final exam).
 -- =============================================================================
 USE service_tracking;
 
@@ -76,3 +77,8 @@ INSERT INTO repair (repair_id, quote_id, started_at, completed_at, work_notes) V
   (2, 5, '2026-12-04 09:30:00', NULL,                  'Cable replaced; burn-in test running.'),
   (3, 6, '2026-12-02 09:00:00', '2026-12-05 17:00:00', 'Top case replaced; all keys and trackpad tested.'),
   (4, 7, '2026-11-29 10:00:00', '2026-12-01 14:00:00', 'Rear camera replaced; focus test passed.');
+
+-- Alert rules (final exam, new module FR-09..FR-11) ----------------------------
+INSERT INTO alert_rule (rule_code, description, threshold_days, is_active) VALUES
+  ('QUOTE_PENDING_TOO_LONG', 'Quote waiting for the customer decision too long (FR-09)', 3, TRUE),
+  ('REPAIR_TOO_LONG',        'Repair in progress too long (FR-10)',                      5, TRUE);

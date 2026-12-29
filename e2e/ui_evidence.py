@@ -29,7 +29,8 @@ def shot(page, name, note):
 
 
 def act_as(page, employee_id):
-    page.select_option("[data-testid=actor]", str(employee_id))
+    with page.expect_navigation():
+        page.select_option("[data-testid=actor]", str(employee_id))
     page.wait_for_load_state("networkidle")
 
 
@@ -38,7 +39,7 @@ def flash(page):
     return loc.first.inner_text() if loc.count() else ""
 
 
-def scenario_existing(page):
+def scenario_existing(page, h=None):
     # TC-01 open a request
     init_db()
     page.goto(f"{BASE}/requests/new")
@@ -101,8 +102,10 @@ if __name__ == "__main__":
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1280, "height": 800})
+        import types
+        helpers = types.SimpleNamespace(shot=shot, act_as=act_as, flash=flash, BASE=BASE, init_db=init_db)
         for scenario in SCENARIOS:
-            scenario(page)
+            scenario(page, helpers)
         browser.close()
     init_db()
     with open(os.path.join(OUT, "evidence_log.json"), "w", encoding="utf-8") as fh:

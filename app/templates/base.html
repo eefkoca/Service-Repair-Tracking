@@ -9,7 +9,7 @@
     <a href="{{ url_for('main.new_request') }}" data-testid="nav-new">Open request</a>
     <a href="{{ url_for('main.technician_open', technician_id=3) }}">Technician work list</a>
     <a href="{{ url_for('main.quotes_pending') }}">Pending quotes</a>
-    {% block extranav %}{% endblock %}
+    <a href="{{ url_for('main.alert_settings') }}" data-testid="nav-alerts">Alert rules{% if alerts %} <span class="badge" style="background:#f0c98a;color:#5a3600" data-testid="alert-badge">{{ alerts|length }}</span>{% endif %}</a>
   </nav>
   <form method="post" action="{{ url_for('main.act_as') }}">
     <span>Acting as</span>
@@ -24,7 +24,12 @@
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% for cat, msg in messages %}<div class="flash {{ cat }}" data-testid="flash-{{ cat }}">{{ msg }}</div>{% endfor %}
   {% endwith %}
-  {% block alerts %}{% endblock %}
+  {% if alerts %}
+  <section class="alerts" data-testid="alerts">
+    <h2>&#9888; {{ alerts|length }} alert{{ '' if alerts|length == 1 else 's' }}</h2>
+    <ul>{% for a in alerts %}<li data-testid="alert-{{ a.rule }}-{{ a.request_id }}"><a href="{{ url_for('main.request_page', request_id=a.request_id) }}">{{ a.text }}</a></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
   {% block content %}{% endblock %}
 </main>
 </body></html>

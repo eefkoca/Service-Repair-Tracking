@@ -62,6 +62,10 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:5000/ > /dev/null && break; sleep 1; done
           set +e
           python e2e/ui_evidence.py http://127.0.0.1:5000 out/evidence 2>&1 | tee out/ui_evidence.log
+      - name: Record the demo video (browser recording of the running app)
+        run: |
+          set +e
+          python e2e/demo_video.py http://127.0.0.1:5000 out/demo 2>&1 | tee out/demo_video.log
       - name: Publish results to the ci-results branch
         if: always()
         run: |

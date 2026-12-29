@@ -2,6 +2,7 @@
 picks which employee they are acting as, and each action checks that role."""
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
 
+from . import alerts as alert_module
 from . import services as svc
 from .db import get_db, now
 
@@ -16,11 +17,13 @@ def load_actor():
     actor_id = session.get("actor_id", 1)
     g.actor = next((e for e in staff if e["employee_id"] == actor_id), staff[0] if staff else None)
     g.now = now()
+    g.alerts = alert_module.evaluate(conn, g.now.date())  # FR-11: re-evaluated on every page load
 
 
 @bp.app_context_processor
 def inject():
-    return {"actor": g.get("actor"), "staff": g.get("staff", []), "clock": g.get("now")}
+    return {"actor": g.get("actor"), "staff": g.get("staff", []), "clock": g.get("now"),
+            "alerts": g.get("alerts", [])}
 
 
 def _int_field(name):
@@ -144,3 +147,18 @@ def technician_open(technician_id):
 def quotes_pending():
     rows = svc.pending_quotes(get_db(), g.now.date())
     return render_template("pending_quotes.html", rows=rows)
+
+
+@bp.route("/alerts/settings", methods=["GET", "POST"])
+def alert_settings():
+    """FR-11: coordinators change the alert thresholds (1-30 days)."""
+    conn = get_db()
+    if request.method == "POST":
+        try:
+            days = alert_module.update_threshold(conn, request.form.get("rule_code"), request.form.get("threshold_days"),
+                                                 g.actor, g.now)
+            flash(f"Threshold of {request.form.get('rule_code')} set to {days} days.", "ok")
+        except svc.ServiceError as exc:
+            flash(str(exc), "error")
+        return redirect(url_for("main.alert_settings"))
+    return render_template("alert_settings.html", rules=alert_module.load_rules(conn))

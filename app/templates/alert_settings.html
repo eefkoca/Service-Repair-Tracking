@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Alert rules{% endblock %}
+{% block content %}
+<h1>Alert rules (FR-09, FR-10, FR-11)</h1>
+<p class="muted">An alert is shown while its condition holds. Alerts are recalculated from the current data on every page load. Thresholds are whole days from 1 to 30; only a service coordinator can change them.</p>
+<table data-testid="rules">
+<tr><th>Rule</th><th>Condition</th><th>Threshold (days)</th><th>Last change</th><th>Change</th></tr>
+{% for r in rules %}<tr>
+<td><b>{{ r.rule_code }}</b></td><td>{{ r.description }}</td>
+<td data-testid="threshold-{{ r.rule_code }}">{{ r.threshold_days }}</td>
+<td>{% if r.updated_at %}{{ r.updated_at }} by {{ r.updated_by_name }}{% else %}–{% endif %}</td>
+<td><form method="post" class="row" data-testid="form-{{ r.rule_code }}"><input type="hidden" name="rule_code" value="{{ r.rule_code }}">
+<input name="threshold_days" value="{{ r.threshold_days }}" size="4"><button type="submit">Save</button></form></td>
+</tr>{% endfor %}
+</table>
+<p data-testid="alert-count">Active alerts now: {{ alerts|length }}</p>
+{% endblock %}

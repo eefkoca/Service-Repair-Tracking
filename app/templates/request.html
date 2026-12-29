@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Request {{ req.request_id }}{% endblock %}
 {% block content %}
 <h1>Service request {{ req.request_id }} <span class="badge s-{{ req.status }}" data-testid="status">{{ req.status }}</span></h1>
-{% block request_alert %}{% endblock %}
+{% for a in alerts if a.request_id == req.request_id %}<div class="flash error" data-testid="request-alert">&#9888; {{ a.text }}</div>{% endfor %}
 <div class="grid">
 <div class="card"><h2>Request</h2><table class="kv">
 <tr><td>Customer</td><td>{{ req.customer }} ({{ req.customer_phone }})</td></tr>

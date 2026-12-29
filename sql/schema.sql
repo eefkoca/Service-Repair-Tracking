@@ -158,6 +158,24 @@ CREATE TABLE repair (
 ) ENGINE = InnoDB;
 
 -- -----------------------------------------------------------------------------
+-- ALERT_RULE (final exam, new module - Option 3 rule-based alerts, FR-09..FR-11)
+-- One row per rule. threshold_days is the limit in calendar days; alerts are
+-- computed from the current QUOTE / REPAIR data, they are not stored.
+-- -----------------------------------------------------------------------------
+CREATE TABLE alert_rule (
+  rule_code       VARCHAR(30)       NOT NULL,
+  description     VARCHAR(200)      NOT NULL,
+  threshold_days  TINYINT UNSIGNED  NOT NULL,
+  is_active       BOOLEAN           NOT NULL DEFAULT TRUE,
+  updated_at      DATETIME          NULL,
+  updated_by      INT UNSIGNED      NULL,
+  CONSTRAINT pk_alert_rule            PRIMARY KEY (rule_code),
+  CONSTRAINT chk_alert_rule_code      CHECK (rule_code IN ('QUOTE_PENDING_TOO_LONG', 'REPAIR_TOO_LONG')),
+  CONSTRAINT chk_alert_threshold      CHECK (threshold_days BETWEEN 1 AND 30),
+  CONSTRAINT fk_alert_rule_updated_by FOREIGN KEY (updated_by) REFERENCES employee (employee_id)
+) ENGINE = InnoDB;
+
+-- -----------------------------------------------------------------------------
 -- Final exam - fix of defect TSRT-47 (static review finding TR-02, test TC-11).
 -- A BEFORE UPDATE trigger allows only the transitions of the status model and
 -- checks the related QUOTE / REPAIR rows, so the status can no longer
