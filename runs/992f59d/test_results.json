@@ -1,0 +1,79 @@
+[
+  {
+    "test": "test_TC01_open_request_normal",
+    "outcome": "passed",
+    "actual": "HTTP 200; new request 13 status=NEW opened_at=2026-12-09 12:00:00; requests in DB=13",
+    "duration_s": 0.034,
+    "error": ""
+  },
+  {
+    "test": "test_TC02_open_request_empty_description_rejected",
+    "outcome": "passed",
+    "actual": "HTTP 200; message shown=True; requests before=12 after=12",
+    "duration_s": 0.011,
+    "error": ""
+  },
+  {
+    "test": "test_TC03_assign_coordinator_rejected_technician_accepted",
+    "outcome": "passed",
+    "actual": "assign employee 2 (coordinator): rejected=True, status=NEW; assign employee 4: status=ASSIGNED, technician=4, coordinator=1",
+    "duration_s": 0.05,
+    "error": ""
+  },
+  {
+    "test": "test_TC04_quote_cost_boundaries",
+    "outcome": "passed",
+    "actual": "labour -0.01: rejected=True, quotes=0; labour 0.00 + parts 0.00: total=0.00, decision=PENDING, status=QUOTED",
+    "duration_s": 0.032,
+    "error": ""
+  },
+  {
+    "test": "test_TC05_repair_only_after_acceptance",
+    "outcome": "passed",
+    "actual": "start before acceptance: rejected=True, repairs=4; after ACCEPTED: status=IN_REPAIR, repair rows=1, started_at=2026-12-09 12:00:00",
+    "duration_s": 0.039,
+    "error": ""
+  },
+  {
+    "test": "test_TC06_declined_quote_closes_request",
+    "outcome": "passed",
+    "actual": "after DECLINED: status=CLOSED_NO_REPAIR, closed_at=2026-12-09 12:00:00; second decision rejected=True; start repair rejected=True; repairs=4",
+    "duration_s": 0.039,
+    "error": ""
+  },
+  {
+    "test": "test_TC07_complete_and_return",
+    "outcome": "passed",
+    "actual": "coordinator completing: rejected=True; technician completes: status=REPAIRED, completed_at=2026-12-09 12:00:00; coordinator returns: status=RETURNED, closed_at=2026-12-09 12:00:00",
+    "duration_s": 0.036,
+    "error": ""
+  },
+  {
+    "test": "test_TC08_technician_open_requests",
+    "outcome": "passed",
+    "actual": "HTTP 200; listed requests in order [10, 8, 5, 3, 7]; request 12 listed=False; '5 open request(s)' shown=True",
+    "duration_s": 0.011,
+    "error": ""
+  },
+  {
+    "test": "test_TC09_pending_quotes",
+    "outcome": "passed",
+    "actual": "(quote, days waiting) = [('1', '5'), ('2', '4'), ('3', '1')]; '3 quote(s) pending' shown=True",
+    "duration_s": 0.01,
+    "error": ""
+  },
+  {
+    "test": "test_TC10_database_rejects_invalid_operations",
+    "outcome": "passed",
+    "actual": "error codes {'T1': 1452, 'T2': 1452, 'T3': 1452, 'T4': 3819, 'T5': 1062, 'T6': 1451, 'T7': 3819, 'T8': 1062}; repairs=4, quotes=8, NEW requests=2",
+    "duration_s": 0.005,
+    "error": ""
+  },
+  {
+    "test": "test_TC11_invalid_status_transition_rejected",
+    "outcome": "passed",
+    "actual": "UPDATE request 3 ASSIGNED -> IN_REPAIR with 0 quotes: rejected with error 1644: Invalid status transition (status model, TSRT-47); status now ASSIGNED",
+    "duration_s": 0.001,
+    "error": ""
+  }
+]

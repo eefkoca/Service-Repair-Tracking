@@ -1,0 +1,4 @@
+commit: 992f59d
+message: Fix TSRT-47: status-transition trigger (static review TR-02); retest TC-11
+run: 52507486578
+date: 2026-12-29T11:08:40Z

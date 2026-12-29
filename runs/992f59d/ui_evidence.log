@@ -1,0 +1,9 @@
+screenshot TC-01_open_request - Service request 13 opened with status NEW.
+screenshot TC-02_empty_description_rejected - The problem description must not be empty (FR-01).
+screenshot TC-03a_assign_coordinator_rejected - The selected employee is not a technician (FR-02).
+screenshot TC-03b_assign_technician_accepted - Technician assigned; status is now ASSIGNED.
+screenshot TC-05a_repair_before_acceptance_rejected - A repair can only start after the quote is ACCEPTED (FR-06).
+screenshot TC-05b_repair_started_after_acceptance - Repair started; status is now IN_REPAIR.
+screenshot TC-06_declined_then_repair_rejected - A repair can only start after the quote is ACCEPTED (FR-06).
+screenshot TC-08_technician_open_requests - 5 open request(s).
+screenshot TC-09_pending_quotes - 3 quote(s) pending.

@@ -1,0 +1,55 @@
+ * Serving Flask app 'app'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+[33mPress CTRL+C to quit[0m
+127.0.0.1 - - [29/Dec/2026 11:08:36] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:36] "GET /requests/new HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:36] "GET /static/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:36] "[32mPOST /requests/new HTTP/1.1[0m" 302 -
+127.0.0.1 - - [29/Dec/2026 11:08:36] "GET /requests/13 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:36] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:36] "GET /requests/new HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:36] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:36] "POST /requests/new HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:37] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:37] "GET /requests/1 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:37] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:37] "[32mPOST /act-as HTTP/1.1[0m" 302 -
+127.0.0.1 - - [29/Dec/2026 11:08:37] "GET /requests/1 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:37] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:37] "[32mPOST /requests/1/assign HTTP/1.1[0m" 302 -
+127.0.0.1 - - [29/Dec/2026 11:08:37] "GET /requests/1 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:37] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:37] "[32mPOST /requests/1/assign HTTP/1.1[0m" 302 -
+127.0.0.1 - - [29/Dec/2026 11:08:37] "GET /requests/1 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:37] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:38] "GET /requests/5 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:38] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:38] "[32mPOST /act-as HTTP/1.1[0m" 302 -
+127.0.0.1 - - [29/Dec/2026 11:08:38] "GET /requests/5 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:38] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:38] "[32mPOST /requests/5/start HTTP/1.1[0m" 302 -
+127.0.0.1 - - [29/Dec/2026 11:08:38] "GET /requests/5 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:38] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:38] "[32mPOST /quotes/1/decide HTTP/1.1[0m" 302 -
+127.0.0.1 - - [29/Dec/2026 11:08:38] "GET /requests/5 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:38] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:38] "[32mPOST /requests/5/start HTTP/1.1[0m" 302 -
+127.0.0.1 - - [29/Dec/2026 11:08:38] "GET /requests/5 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:38] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:39] "GET /requests/7 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:39] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:39] "[32mPOST /act-as HTTP/1.1[0m" 302 -
+127.0.0.1 - - [29/Dec/2026 11:08:39] "GET /requests/7 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:39] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:39] "[32mPOST /quotes/3/decide HTTP/1.1[0m" 302 -
+127.0.0.1 - - [29/Dec/2026 11:08:39] "GET /requests/7 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:39] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:39] "[32mPOST /requests/7/start HTTP/1.1[0m" 302 -
+127.0.0.1 - - [29/Dec/2026 11:08:39] "GET /requests/7 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:39] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:40] "GET /technicians/3/open HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:40] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [29/Dec/2026 11:08:40] "GET /quotes/pending HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 11:08:40] "[36mGET /static/style.css HTTP/1.1[0m" 304 -

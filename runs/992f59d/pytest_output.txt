@@ -1,0 +1,113 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/Service-Repair-Tracking/Service-Repair-Tracking
+collecting ... collected 11 items
+
+tests/test_existing.py::test_TC01_open_request_normal PASSED             [  9%]
+tests/test_existing.py::test_TC02_open_request_empty_description_rejected PASSED [ 18%]
+tests/test_existing.py::test_TC03_assign_coordinator_rejected_technician_accepted PASSED [ 27%]
+tests/test_existing.py::test_TC04_quote_cost_boundaries PASSED           [ 36%]
+tests/test_existing.py::test_TC05_repair_only_after_acceptance PASSED    [ 45%]
+tests/test_existing.py::test_TC06_declined_quote_closes_request PASSED   [ 54%]
+tests/test_existing.py::test_TC07_complete_and_return PASSED             [ 63%]
+tests/test_existing.py::test_TC08_technician_open_requests PASSED        [ 72%]
+tests/test_existing.py::test_TC09_pending_quotes PASSED                  [ 81%]
+tests/test_existing.py::test_TC10_database_rejects_invalid_operations PASSED [ 90%]
+tests/test_existing.py::test_TC11_invalid_status_transition_rejected PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/test_existing.py::test_TC01_open_request_normal
+  tests/test_existing.py:17: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_TC01_open_request_normal(client, sql, actual):
+
+tests/test_existing.py::test_TC02_open_request_empty_description_rejected
+  tests/test_existing.py:30: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_TC02_open_request_empty_description_rejected(client, sql, actual):
+
+tests/test_existing.py::test_TC03_assign_coordinator_rejected_technician_accepted
+  tests/test_existing.py:41: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_TC03_assign_coordinator_rejected_technician_accepted(client, sql, actual):
+
+tests/test_existing.py::test_TC04_quote_cost_boundaries
+  tests/test_existing.py:57: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_TC04_quote_cost_boundaries(client, sql, actual):
+
+tests/test_existing.py::test_TC05_repair_only_after_acceptance
+  tests/test_existing.py:75: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_TC05_repair_only_after_acceptance(client, sql, actual):
+
+tests/test_existing.py::test_TC06_declined_quote_closes_request
+  tests/test_existing.py:91: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_TC06_declined_quote_closes_request(client, sql, actual):
+
+tests/test_existing.py::test_TC07_complete_and_return
+  tests/test_existing.py:106: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_TC07_complete_and_return(client, sql, actual):
+
+tests/test_existing.py::test_TC08_technician_open_requests
+  tests/test_existing.py:125: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_TC08_technician_open_requests(client, actual):
+
+tests/test_existing.py::test_TC09_pending_quotes
+  tests/test_existing.py:137: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_TC09_pending_quotes(client, actual):
+
+tests/test_existing.py::test_TC10_database_rejects_invalid_operations
+  tests/test_existing.py:162: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_TC10_database_rejects_invalid_operations(app, sql, actual):
+
+tests/test_existing.py::test_TC11_invalid_status_transition_rejected
+  tests/test_existing.py:178: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_TC11_invalid_status_transition_rejected(app, sql, actual):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+________________________ test_TC01_open_request_normal _________________________
+----------------------------- Captured stdout call -----------------------------
+ACTUAL: HTTP 200; new request 13 status=NEW opened_at=2026-12-09 12:00:00; requests in DB=13
+______________ test_TC02_open_request_empty_description_rejected _______________
+----------------------------- Captured stdout call -----------------------------
+ACTUAL: HTTP 200; message shown=True; requests before=12 after=12
+__________ test_TC03_assign_coordinator_rejected_technician_accepted ___________
+----------------------------- Captured stdout call -----------------------------
+ACTUAL: assign employee 2 (coordinator): rejected=True, status=NEW; assign employee 4: status=ASSIGNED, technician=4, coordinator=1
+_______________________ test_TC04_quote_cost_boundaries ________________________
+----------------------------- Captured stdout call -----------------------------
+ACTUAL: labour -0.01: rejected=True, quotes=0; labour 0.00 + parts 0.00: total=0.00, decision=PENDING, status=QUOTED
+____________________ test_TC05_repair_only_after_acceptance ____________________
+----------------------------- Captured stdout call -----------------------------
+ACTUAL: start before acceptance: rejected=True, repairs=4; after ACCEPTED: status=IN_REPAIR, repair rows=1, started_at=2026-12-09 12:00:00
+___________________ test_TC06_declined_quote_closes_request ____________________
+----------------------------- Captured stdout call -----------------------------
+ACTUAL: after DECLINED: status=CLOSED_NO_REPAIR, closed_at=2026-12-09 12:00:00; second decision rejected=True; start repair rejected=True; repairs=4
+________________________ test_TC07_complete_and_return _________________________
+----------------------------- Captured stdout call -----------------------------
+ACTUAL: coordinator completing: rejected=True; technician completes: status=REPAIRED, completed_at=2026-12-09 12:00:00; coordinator returns: status=RETURNED, closed_at=2026-12-09 12:00:00
+______________________ test_TC08_technician_open_requests ______________________
+----------------------------- Captured stdout call -----------------------------
+ACTUAL: HTTP 200; listed requests in order [10, 8, 5, 3, 7]; request 12 listed=False; '5 open request(s)' shown=True
+___________________________ test_TC09_pending_quotes ___________________________
+----------------------------- Captured stdout call -----------------------------
+ACTUAL: (quote, days waiting) = [('1', '5'), ('2', '4'), ('3', '1')]; '3 quote(s) pending' shown=True
+________________ test_TC10_database_rejects_invalid_operations _________________
+----------------------------- Captured stdout call -----------------------------
+ACTUAL: error codes {'T1': 1452, 'T2': 1452, 'T3': 1452, 'T4': 3819, 'T5': 1062, 'T6': 1451, 'T7': 3819, 'T8': 1062}; repairs=4, quotes=8, NEW requests=2
+_________________ test_TC11_invalid_status_transition_rejected _________________
+----------------------------- Captured stdout call -----------------------------
+ACTUAL: UPDATE request 3 ASSIGNED -> IN_REPAIR with 0 quotes: rejected with error 1644: Invalid status transition (status model, TSRT-47); status now ASSIGNED
+- generated xml file: /home/runner/work/Service-Repair-Tracking/Service-Repair-Tracking/out/junit.xml -
+=========================== short test summary info ============================
+PASSED tests/test_existing.py::test_TC01_open_request_normal
+PASSED tests/test_existing.py::test_TC02_open_request_empty_description_rejected
+PASSED tests/test_existing.py::test_TC03_assign_coordinator_rejected_technician_accepted
+PASSED tests/test_existing.py::test_TC04_quote_cost_boundaries
+PASSED tests/test_existing.py::test_TC05_repair_only_after_acceptance
+PASSED tests/test_existing.py::test_TC06_declined_quote_closes_request
+PASSED tests/test_existing.py::test_TC07_complete_and_return
+PASSED tests/test_existing.py::test_TC08_technician_open_requests
+PASSED tests/test_existing.py::test_TC09_pending_quotes
+PASSED tests/test_existing.py::test_TC10_database_rejects_invalid_operations
+PASSED tests/test_existing.py::test_TC11_invalid_status_transition_rejected
+======================= 11 passed, 11 warnings in 1.68s ========================
+pytest exit code: 0
