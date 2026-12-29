@@ -156,3 +156,47 @@ CREATE TABLE repair (
   CONSTRAINT chk_repair_accepted  CHECK (quote_decision = 'ACCEPTED'),
   CONSTRAINT chk_repair_time      CHECK (completed_at IS NULL OR completed_at >= started_at)
 ) ENGINE = InnoDB;
+
+-- -----------------------------------------------------------------------------
+-- Final exam - fix of defect TSRT-47 (static review finding TR-02, test TC-11).
+-- A BEFORE UPDATE trigger allows only the transitions of the status model and
+-- checks the related QUOTE / REPAIR rows, so the status can no longer
+-- contradict them. Valid transitions:
+--   NEW -> ASSIGNED -> QUOTED -> IN_REPAIR -> REPAIRED -> RETURNED
+--   QUOTED -> CLOSED_NO_REPAIR
+-- Rows inserted by seed.sql are not affected (INSERT, not UPDATE).
+-- -----------------------------------------------------------------------------
+DELIMITER $$
+CREATE TRIGGER trg_request_status_guard
+BEFORE UPDATE ON service_request
+FOR EACH ROW
+BEGIN
+  IF NEW.status <> OLD.status THEN
+    IF NOT ((OLD.status = 'NEW'       AND NEW.status = 'ASSIGNED')
+         OR (OLD.status = 'ASSIGNED'  AND NEW.status = 'QUOTED')
+         OR (OLD.status = 'QUOTED'    AND NEW.status IN ('IN_REPAIR', 'CLOSED_NO_REPAIR'))
+         OR (OLD.status = 'IN_REPAIR' AND NEW.status = 'REPAIRED')
+         OR (OLD.status = 'REPAIRED'  AND NEW.status = 'RETURNED')) THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid status transition (status model, TSRT-47)';
+    END IF;
+    IF NEW.status = 'QUOTED'
+       AND NOT EXISTS (SELECT 1 FROM quote WHERE request_id = NEW.request_id) THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'QUOTED requires a quote (TSRT-47)';
+    END IF;
+    IF NEW.status = 'IN_REPAIR'
+       AND NOT EXISTS (SELECT 1 FROM quote q JOIN repair r ON r.quote_id = q.quote_id
+                        WHERE q.request_id = NEW.request_id AND q.decision = 'ACCEPTED') THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'IN_REPAIR requires a repair of an ACCEPTED quote (TSRT-47)';
+    END IF;
+    IF NEW.status = 'CLOSED_NO_REPAIR'
+       AND NOT EXISTS (SELECT 1 FROM quote WHERE request_id = NEW.request_id AND decision = 'DECLINED') THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'CLOSED_NO_REPAIR requires a DECLINED quote (TSRT-47)';
+    END IF;
+    IF NEW.status = 'REPAIRED'
+       AND NOT EXISTS (SELECT 1 FROM quote q JOIN repair r ON r.quote_id = q.quote_id
+                        WHERE q.request_id = NEW.request_id AND r.completed_at IS NOT NULL) THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'REPAIRED requires a completed repair (TSRT-47)';
+    END IF;
+  END IF;
+END$$
+DELIMITER ;
