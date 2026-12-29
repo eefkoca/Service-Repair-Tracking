@@ -18,6 +18,7 @@ The final exam implements all midterm requirements FR-01..FR-08 on the midterm d
 | Static review | `docs/Static_Review_Final.md` |
 | Updated design | `diagrams/erd.png` (+ `.dot`), `diagrams/use_case_alerts_final.png` (+ `.dot`), `diagrams/surprise_verified_state_machine.*` |
 | Final report | `docs/SE342_Final_Report_EfeKoca_220706037.pdf` |
+| Video (max. 3 min) | link in the final report (YouTube, unlisted) |
 | Jira | project TSRT, epic TSRT-35, sprint "Sprint 7 - Final Exam", issues TSRT-35..TSRT-49 |
 
 ### New module: rule-based alerts (FR-09..FR-11)
@@ -83,7 +84,7 @@ browser screenshots per Test ID (`evidence/`) and the demo recording to the bran
 | 56c95b6 | baseline: FR-01..FR-08, before the new module | 10 PASS, 1 FAIL (TC-11 → defect TSRT-47) |
 | 992f59d | fix TSRT-47 (status trigger) | 11 PASS (retest TC-11 + regression TC-01..TC-10) |
 | 1210e11 | new alerts module + TC-12..TC-17 | 16 PASS, 1 FAIL (regression TC-08 → defect TSRT-48) |
-| final commit | fix TSRT-48 (test oracle), static review fix F-4 | see the final report |
+| 7b697a8 | fix TSRT-48 (test oracle), static review fix F-4 | **17 PASS, 0 FAIL** (final run) |
 
 ## Status model
 
