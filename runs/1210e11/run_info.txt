@@ -1,0 +1,4 @@
+commit: 1210e11
+message: Add rule-based alerts module (FR-09..FR-11): alert_rule table, evaluation, settings page, tests TC-12..TC-17, demo recording
+run: 52507980789
+date: 2026-12-29T11:14:05Z
