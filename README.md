@@ -18,7 +18,7 @@ The final exam implements all midterm requirements FR-01..FR-08 on the midterm d
 | Static review | `docs/Static_Review_Final.md` |
 | Updated design | `diagrams/erd.png` (+ `.dot`), `diagrams/use_case_alerts_final.png` (+ `.dot`), `diagrams/surprise_verified_state_machine.*` |
 | Final report | `docs/SE342_Final_Report_EfeKoca_220706037.pdf` |
-| Video (max. 3 min) | link in the final report (YouTube, unlisted) |
+| Video (max. 3 min) | YouTube (unlisted): link to be added – video file SE342_Final_Demo_EfeKoca_220706037.mp4 (2:41) is included in the ZIP |
 | Jira | project TSRT, epic TSRT-35, sprint "Sprint 7 - Final Exam", issues TSRT-35..TSRT-49 |
 
 ### New module: rule-based alerts (FR-09..FR-11)
