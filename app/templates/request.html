@@ -1,0 +1,78 @@
+{% extends "base.html" %}{% block title %}Request {{ req.request_id }}{% endblock %}
+{% block content %}
+<h1>Service request {{ req.request_id }} <span class="badge s-{{ req.status }}" data-testid="status">{{ req.status }}</span></h1>
+{% block request_alert %}{% endblock %}
+<div class="grid">
+<div class="card"><h2>Request</h2><table class="kv">
+<tr><td>Customer</td><td>{{ req.customer }} ({{ req.customer_phone }})</td></tr>
+<tr><td>Device</td><td>{{ req.device_type }} – {{ req.brand }} {{ req.model }} ({{ req.serial_number }})</td></tr>
+<tr><td>Problem</td><td>{{ req.problem_description }}</td></tr>
+<tr><td>Opened</td><td>{{ req.opened_at }}</td></tr>
+<tr><td>Coordinator</td><td>{{ req.coordinator or '–' }}</td></tr>
+<tr><td>Technician</td><td>{{ req.technician or '–' }}</td></tr>
+<tr><td>Assigned at</td><td>{{ req.assigned_at or '–' }}</td></tr>
+<tr><td>Closed at</td><td>{{ req.closed_at or '–' }}</td></tr>
+</table></div>
+<div class="card"><h2>Quote and repair</h2>
+{% if quote %}<table class="kv" data-testid="quote">
+<tr><td>Quote</td><td>#{{ quote.quote_id }} – {{ quote.inspection_notes }}</td></tr>
+<tr><td>Labour / parts</td><td>{{ quote.labor_cost }} / {{ quote.parts_cost }} TRY</td></tr>
+<tr><td>Total</td><td><b>{{ quote.total_amount }} TRY</b></td></tr>
+<tr><td>Decision</td><td><span class="badge">{{ quote.decision }}</span> {{ quote.decided_at or '' }}</td></tr>
+<tr><td>Quoted at</td><td>{{ quote.quoted_at }}</td></tr>
+</table>{% else %}<p class="muted">No quote yet.</p>{% endif %}
+{% if repair %}<table class="kv" data-testid="repair">
+<tr><td>Repair started</td><td>{{ repair.started_at }}</td></tr>
+<tr><td>Completed</td><td>{{ repair.completed_at or '–' }}</td></tr>
+<tr><td>Work notes</td><td>{{ repair.work_notes or '–' }}</td></tr>
+</table>{% endif %}
+</div></div>
+
+<div class="card"><h2>Next step</h2>
+{% if req.status == 'NEW' %}
+  <form method="post" action="{{ url_for('main.assign', request_id=req.request_id) }}" class="row" data-testid="assign-form">
+    <div><label>Assign to</label><select name="technician_id">
+      {% for e in staff %}<option value="{{ e.employee_id }}">{{ e.full_name }} ({{ e.role|lower }})</option>{% endfor %}
+    </select></div>
+    <button type="submit">Assign (coordinator)</button>
+  </form>
+{% elif req.status == 'ASSIGNED' %}
+  <form method="post" action="{{ url_for('main.quote', request_id=req.request_id) }}" data-testid="quote-form">
+    <label>Inspection notes</label><textarea name="notes" maxlength="500"></textarea>
+    <div class="row"><div><label>Labour cost (TRY)</label><input name="labor_cost" value="0.00"></div>
+    <div><label>Parts cost (TRY)</label><input name="parts_cost" value="0.00"></div>
+    <button type="submit">Submit quote (technician)</button></div>
+  </form>
+{% elif req.status == 'QUOTED' and quote and quote.decision == 'PENDING' %}
+  <form method="post" action="{{ url_for('main.decide', quote_id=quote.quote_id) }}" class="row" data-testid="decide-form">
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <span>Customer decision (recorded at the desk):</span>
+    <button name="decision" value="ACCEPTED">Accept quote</button>
+    <button name="decision" value="DECLINED" class="danger">Decline quote</button>
+  </form>
+  <form method="post" action="{{ url_for('main.start', request_id=req.request_id) }}" class="row" style="margin-top:10px">
+    <button class="secondary" type="submit" data-testid="start-btn">Start repair (technician)</button>
+    <span class="muted">Only possible after the quote is accepted.</span>
+  </form>
+{% elif req.status == 'QUOTED' %}
+  <form method="post" action="{{ url_for('main.start', request_id=req.request_id) }}">
+    <button type="submit" data-testid="start-btn">Start repair (technician)</button>
+  </form>
+{% elif req.status == 'IN_REPAIR' %}
+  <form method="post" action="{{ url_for('main.complete', request_id=req.request_id) }}" data-testid="complete-form">
+    <label>Work notes</label><textarea name="work_notes" maxlength="500"></textarea>
+    <button type="submit">Complete repair (technician)</button>
+  </form>
+{% elif req.status == 'REPAIRED' %}
+  <form method="post" action="{{ url_for('main.device_return', request_id=req.request_id) }}">
+    <button type="submit" data-testid="return-btn">Record device return (coordinator)</button>
+  </form>
+{% elif req.status == 'CLOSED_NO_REPAIR' %}
+  <p>Quote declined – closed without repair.</p>
+  <form method="post" action="{{ url_for('main.start', request_id=req.request_id) }}">
+    <button class="secondary" type="submit" data-testid="start-btn">Try to start repair anyway</button>
+    <span class="muted">The database must reject this (FR-05, FR-06).</span>
+  </form>
+{% else %}<p>Request closed.</p>{% endif %}
+</div>
+{% endblock %}

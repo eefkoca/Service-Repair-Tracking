@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="counts" data-testid="counts">
+{% for s in ['NEW','ASSIGNED','QUOTED','IN_REPAIR','REPAIRED','RETURNED','CLOSED_NO_REPAIR'] %}
+  <div><span class="badge s-{{ s }}">{{ s }}</span><b>{{ counts.get(s, 0) }}</b></div>
+{% endfor %}
+</div>
+<h2>All service requests</h2>
+<table data-testid="requests">
+<tr><th>#</th><th>Customer</th><th>Device</th><th>Status</th><th>Technician</th><th>Opened</th></tr>
+{% for r in requests %}
+<tr><td><a href="{{ url_for('main.request_page', request_id=r.request_id) }}">{{ r.request_id }}</a></td>
+<td>{{ r.customer }}</td><td>{{ r.device }}</td><td><span class="badge s-{{ r.status }}">{{ r.status }}</span></td>
+<td>{{ r.technician or '–' }}</td><td>{{ r.opened_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+{% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,84 @@
+name: CI - build, test and evidence
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: root
+      APP_CLOCK: "2026-12-09 12:00:00"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt playwright==1.48.0
+          python -m playwright install --with-deps chromium
+      - name: Create database (schema.sql + seed.sql)
+        run: |
+          mkdir -p out/evidence
+          mysql --version | tee out/environment.txt
+          mysql -h 127.0.0.1 -uroot -proot -e "SELECT VERSION() AS mysql_server_version" | tee -a out/environment.txt
+          python --version | tee -a out/environment.txt
+          python scripts/init_db.py | tee out/init_db.log
+      - name: Run automated tests (pytest)
+        env:
+          RESULTS_JSON: out/test_results.json
+        run: |
+          set +e
+          python -m pytest tests -v -rA --junitxml=out/junit.xml 2>&1 | tee out/pytest_output.txt
+          echo "pytest exit code: ${PIPESTATUS[0]}" | tee -a out/pytest_output.txt
+      - name: Integrity tests with the mysql client (--force)
+        run: |
+          python scripts/init_db.py > /dev/null
+          set +e
+          mysql -h 127.0.0.1 -uroot -proot --force -vvv < sql/integrity_tests.sql > out/integrity_tests_output.txt 2>&1
+          cat out/integrity_tests_output.txt | tail -40
+      - name: Start the application and collect browser evidence
+        run: |
+          python scripts/init_db.py > /dev/null
+          nohup python run.py > out/app_server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:5000/ > /dev/null && break; sleep 1; done
+          set +e
+          python e2e/ui_evidence.py http://127.0.0.1:5000 out/evidence 2>&1 | tee out/ui_evidence.log
+      - name: Publish results to the ci-results branch
+        if: always()
+        run: |
+          SHA=$(git rev-parse --short HEAD)
+          MSG=$(git log -1 --format=%s)
+          echo "commit: $SHA" > out/run_info.txt
+          echo "message: $MSG" >> out/run_info.txt
+          echo "run: ${{ github.run_id }}" >> out/run_info.txt
+          echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> out/run_info.txt
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          cp -r out /tmp/out
+          git fetch origin ci-results || true
+          if git rev-parse --verify origin/ci-results >/dev/null 2>&1; then
+            git checkout -B ci-results origin/ci-results
+          else
+            git checkout --orphan ci-results && git rm -rf . > /dev/null
+          fi
+          rm -rf "runs/$SHA" && mkdir -p runs && cp -r /tmp/out "runs/$SHA"
+          git add runs && git commit -m "CI results for $SHA" && git push origin ci-results

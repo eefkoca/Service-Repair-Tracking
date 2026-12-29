@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Pending quotes{% endblock %}
+{% block content %}
+<h1>Quotes awaiting a customer decision (FR-08b)</h1>
+<table data-testid="pending-list">
+<tr><th>Quote</th><th>Request</th><th>Customer</th><th>Phone</th><th>Device</th><th>Technician</th><th>Total (TRY)</th><th>Quoted</th><th>Days waiting</th><th></th></tr>
+{% for r in rows %}<tr><td>{{ r.quote_id }}</td><td><a href="{{ url_for('main.request_page', request_id=r.request_id) }}">{{ r.request_id }}</a></td>
+<td>{{ r.customer }}</td><td>{{ r.customer_phone }}</td><td>{{ r.device }}</td><td>{{ r.technician }}</td><td>{{ r.total_amount }}</td>
+<td>{{ r.quoted_at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ r.days_waiting }}</td>
+<td><form method="post" action="{{ url_for('main.decide', quote_id=r.quote_id) }}" class="row"><input type="hidden" name="next" value="{{ request.path }}">
+<button name="decision" value="ACCEPTED">Accept</button><button name="decision" value="DECLINED" class="danger">Decline</button></form></td></tr>{% endfor %}
+</table>
+<p data-testid="pending-count">{{ rows|length }} quote(s) pending.</p>
+{% endblock %}

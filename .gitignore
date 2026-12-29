@@ -2,3 +2,10 @@
 Thumbs.db
 ~$*
 *.tmp
+__pycache__/
+*.pyc
+.pytest_cache/
+out/
+evidence/
+.venv/
+venv/

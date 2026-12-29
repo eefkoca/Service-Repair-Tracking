@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Technician work list{% endblock %}
+{% block content %}
+<h1>Open requests of {{ tech.full_name }} (FR-08a)</h1>
+<p class="row">{% for t in technicians %}<a href="{{ url_for('main.technician_open', technician_id=t.employee_id) }}">{{ t.full_name }}</a>{% endfor %}</p>
+<p class="muted">Open statuses: NEW, ASSIGNED, QUOTED, IN_REPAIR, REPAIRED.</p>
+<table data-testid="open-list">
+<tr><th>#</th><th>Customer</th><th>Device</th><th>Status</th><th>Opened</th></tr>
+{% for r in rows %}<tr><td><a href="{{ url_for('main.request_page', request_id=r.request_id) }}">{{ r.request_id }}</a></td><td>{{ r.customer }}</td><td>{{ r.device }}</td>
+<td><span class="badge s-{{ r.status }}">{{ r.status }}</span></td><td>{{ r.opened_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>{% endfor %}
+</table>
+<p data-testid="open-count">{{ rows|length }} open request(s).</p>
+{% endblock %}
