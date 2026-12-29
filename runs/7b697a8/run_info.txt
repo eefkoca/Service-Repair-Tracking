@@ -1,0 +1,4 @@
+commit: 7b697a8
+message: Fix TSRT-48 (TC-08 oracle reads only the work-list table), static review fix F-4, updated ERD/UML, test design, static review, README
+run: 52509041651
+date: 2026-12-29T11:20:14Z
